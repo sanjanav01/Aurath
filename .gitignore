@@ -18,3 +18,6 @@ build/
 
 # OS
 .DS_Store
+
+# mcPHASES dataset (download from PhysioNet - see data/README.md)
+data/mcphases/
