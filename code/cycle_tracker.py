@@ -1,23 +1,15 @@
-"""
-Cycle phase detection and tracking logic.
-"""
-
 from datetime import datetime, timedelta
 from data_models import CycleData, CyclePhase
 
 
 class CycleTracker:
-    """Handles menstrual cycle phase detection and tracking."""
-    
     def __init__(self, cycle_data: CycleData):
         self.cycle_data = cycle_data
     
     def get_current_phase(self) -> CyclePhase:
-        """Get the current cycle phase."""
         return self.cycle_data.current_phase
     
     def get_phase_info(self) -> dict:
-        """Get comprehensive information about current phase."""
         phase = self.cycle_data.current_phase
         days_in_phase = self.cycle_data.days_in_current_phase
         days_until_next = self.cycle_data.days_until_next_phase
@@ -56,16 +48,13 @@ class CycleTracker:
         return info
     
     def predict_next_period(self) -> datetime:
-        """Predict the start date of the next period."""
         days_until_next = self.cycle_data.days_until_next_phase
         if self.cycle_data.current_phase == CyclePhase.MENSTRUAL:
-            # if currently in menstrual phase, next period is after full cycle
             days_until_next = self.cycle_data.cycle_length - self.cycle_data.days_in_current_phase
         
         return self.cycle_data.current_date + timedelta(days=days_until_next)
     
     def get_cycle_summary(self) -> dict:
-        """Get a summary of the current cycle status."""
         phase_info = self.get_phase_info()
         next_period = self.predict_next_period()
         

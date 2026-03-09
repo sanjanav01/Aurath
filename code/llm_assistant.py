@@ -1,7 +1,3 @@
-"""
-LLM-powered conversational assistant (Aurath) for cycle syncing health advice.
-"""
-
 import os
 from typing import Optional, List
 from data_models import CyclePhase, UserProfile
@@ -11,19 +7,8 @@ from rag_system import RAGSystem
 
 
 class LLMAssistant:
-    """Conversational AI assistant for cycle syncing health guidance."""
-    
     def __init__(self, api_key: Optional[str] = None, model: str = "gpt-4", 
                  use_rag: bool = True, data_dir: str = "../data"):
-        """
-        Initialize the LLM assistant.
-        
-        Args:
-            api_key: OpenAI API key (or set OPENAI_API_KEY env var)
-            model: Model to use (gpt-4, gpt-3.5-turbo, etc.)
-            use_rag: Whether to use RAG for retrieving research context
-            data_dir: Directory containing PDFs and datasets
-        """
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         self.model = model
         self.use_rag = use_rag
@@ -53,7 +38,6 @@ class LLMAssistant:
     
     def _build_system_prompt(self, cycle_tracker: CycleTracker, 
                             research_context: Optional[str] = None) -> str:
-        """Build the system prompt with cycle context and research evidence."""
         phase_info = cycle_tracker.get_phase_info()
         recommendations = self.recommendation_engine.get_recommendations_by_category(phase_info["phase"])
         
@@ -106,16 +90,6 @@ Remember: You are providing wellness guidance, not medical diagnosis or treatmen
         return prompt
     
     def chat(self, user_query: str, cycle_tracker: CycleTracker) -> str:
-        """
-        Generate a response to user query with cycle context and RAG-retrieved research.
-        
-        Args:
-            user_query: User's question or message
-            cycle_tracker: CycleTracker instance with current cycle data
-            
-        Returns:
-            Aurath's response
-        """
         if not self.llm_available:
             phase_info = cycle_tracker.get_phase_info()
             recs = self.recommendation_engine.format_recommendations(phase_info["phase"])
@@ -126,7 +100,7 @@ Current Cycle Phase: {phase_info['name']}
 Here are your recommendations:
 {recs}
 
-Note: For full conversational features, please set up OpenAI API access."""
+Set up OpenAI API access for full conversational features."""
         
         research_context = None
         if self.use_rag and self.rag_system:
@@ -158,7 +132,6 @@ Note: For full conversational features, please set up OpenAI API access."""
             return f"I encountered an error: {str(e)}. Please try again or check your API configuration."
     
     def get_phase_summary(self, cycle_tracker: CycleTracker) -> str:
-        """Get a conversational summary of the current phase."""
         phase_info = cycle_tracker.get_phase_info()
         recs = self.recommendation_engine.format_recommendations(phase_info["phase"])
         

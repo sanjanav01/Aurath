@@ -1,8 +1,3 @@
-"""
-Retrieval Augmented Generation (RAG) system for incorporating research papers
-and dataset information into LLM responses.
-"""
-
 import os
 import json
 from typing import List, Dict, Optional, Tuple
@@ -23,7 +18,6 @@ except ImportError:
         PDF_AVAILABLE = False
         PDF_LIB = None
 
-# vector store and embeddings
 try:
     from openai import OpenAI
     OPENAI_AVAILABLE = True
@@ -38,7 +32,6 @@ except ImportError:
 
 
 class DocumentChunk:
-    """Represents a chunk of text from a document."""
     def __init__(self, text: str, source: str, chunk_id: int = 0, metadata: Dict = None):
         self.text = text
         self.source = source  # PDF filename or dataset name
@@ -48,16 +41,7 @@ class DocumentChunk:
 
 
 class RAGSystem:
-    """Retrieval Augmented Generation system for research papers and datasets."""
-    
     def __init__(self, data_dir: str = "../data", api_key: Optional[str] = None):
-        """
-        Initialize RAG system.
-        
-        Args:
-            data_dir: Directory containing PDFs and datasets
-            api_key: OpenAI API key for embeddings (or set OPENAI_API_KEY)
-        """
         self.data_dir = Path(data_dir)
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         
@@ -76,7 +60,6 @@ class RAGSystem:
         self._load_documents()
     
     def _load_pdf(self, pdf_path: Path) -> List[str]:
-        """Extract text from a PDF file."""
         if not PDF_AVAILABLE:
             print(f"Warning: PDF parsing libraries not available. Install PyPDF2 or pdfplumber.")
             return []
@@ -105,7 +88,6 @@ class RAGSystem:
         return text_chunks
     
     def _chunk_text(self, text: str, chunk_size: int = 1000, overlap: int = 200) -> List[str]:
-        """Split text into overlapping chunks."""
         chunks = []
         words = text.split()
         
@@ -118,7 +100,6 @@ class RAGSystem:
         return chunks
     
     def _load_documents(self):
-        """Load all PDF documents from data directory."""
         if not self.data_dir.exists():
             print(f"Data directory {self.data_dir} does not exist.")
             return
@@ -153,7 +134,6 @@ class RAGSystem:
             self._build_keyword_index()
     
     def _generate_embeddings(self):
-        """Generate embeddings for all documents using OpenAI."""
         if not self.client:
             return
         
@@ -187,7 +167,6 @@ class RAGSystem:
         print("Embeddings generated.")
     
     def _build_keyword_index(self):
-        """Build a simple keyword-based index for fallback retrieval."""
         self.keyword_index = {}
         for doc in self.documents:
             words = doc.text.lower().split()
@@ -198,7 +177,6 @@ class RAGSystem:
                     self.keyword_index[word].append(doc.chunk_id)
     
     def _cosine_similarity(self, vec1: np.ndarray, vec2: np.ndarray) -> float:
-        """Calculate cosine similarity between two vectors."""
         dot_product = np.dot(vec1, vec2)
         norm1 = np.linalg.norm(vec1)
         norm2 = np.linalg.norm(vec2)
@@ -207,7 +185,6 @@ class RAGSystem:
         return dot_product / (norm1 * norm2)
     
     def _get_query_embedding(self, query: str) -> Optional[np.ndarray]:
-        """Get embedding for a query."""
         if not self.client:
             return None
         
@@ -222,16 +199,6 @@ class RAGSystem:
             return None
     
     def retrieve(self, query: str, top_k: int = 5) -> List[DocumentChunk]:
-        """
-        Retrieve most relevant document chunks for a query.
-        
-        Args:
-            query: User query
-            top_k: Number of chunks to retrieve
-            
-        Returns:
-            List of relevant document chunks
-        """
         if not self.documents:
             return []
         
@@ -262,7 +229,6 @@ class RAGSystem:
         return [self.documents[doc_id] for doc_id, _ in sorted_docs[:top_k]]
     
     def format_context(self, chunks: List[DocumentChunk]) -> str:
-        """Format retrieved chunks as context for LLM."""
         if not chunks:
             return ""
         
@@ -280,12 +246,6 @@ class RAGSystem:
         return "\n---\n".join(context_parts)
     
     def load_mcphases_dataset(self, dataset_path: Optional[str] = None):
-        """
-        Load mcPHASES dataset when available.
-        
-        Args:
-            dataset_path: Path to mcPHASES dataset directory
-        """
         try:
             from mcphases_loader import McPhasesLoader
         except ImportError:
@@ -357,7 +317,6 @@ class RAGSystem:
             self._generate_embeddings()
     
     def _add_mcphases_pattern_chunks(self, loader):
-        """Add specific pattern-based chunks from mcPHASES data for better retrieval."""
         data_tables = loader.data_tables
         
         hr = data_tables.get('heart_rate')
@@ -442,16 +401,6 @@ class RAGSystem:
             self.documents.append(doc)
     
     def load_menst_dataset(self, use_cache: bool = True):
-        """
-        Load MENST (Menstrual Education kNowledge for Support and Training) dataset from Hugging Face.
-        
-        The MENST dataset contains curated Q&A pairs about menstrual health with metadata including
-        age groups, regions, topics, and keywords. This enhances RAG responses with structured
-        educational content.
-        
-        Args:
-            use_cache: Whether to use cached dataset if available
-        """
         try:
             from datasets import load_dataset
         except ImportError:
@@ -537,16 +486,6 @@ Answer: {answer}"""
             traceback.print_exc()
     
     def get_relevant_context(self, query: str, max_chunks: int = 5) -> str:
-        """
-        Get formatted context for a query.
-        
-        Args:
-            query: User query
-            max_chunks: Maximum number of chunks to include
-            
-        Returns:
-            Formatted context string
-        """
         chunks = self.retrieve(query, top_k=max_chunks)
         return self.format_context(chunks)
 

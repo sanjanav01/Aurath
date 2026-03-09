@@ -1,8 +1,3 @@
-"""
-Script to set up and test the RAG system.
-Run this to verify that PDFs and datasets are being loaded correctly.
-"""
-
 import os
 import sys
 from pathlib import Path
@@ -14,7 +9,6 @@ from mcphases_loader import McPhasesLoader
 
 
 def main():
-    """Set up and test RAG system."""
     print("=" * 60)
     print("RAG System Setup and Test")
     print("=" * 60)
@@ -87,12 +81,10 @@ def main():
             rag.load_mcphases_dataset(str(mcphases_path))
             print(f"  Total documents after loading mcPHASES: {len(rag.documents)}")
         
-        # load MENST dataset
         print("\nLoading MENST dataset from Hugging Face...")
         rag.load_menst_dataset()
         print(f"  Total documents after loading MENST: {len(rag.documents)}")
         
-        # test retrieval with MENST-specific queries
         print("\nTesting retrieval with MENST-specific queries...")
         menst_queries = [
             "What should I do if I miss my period?",

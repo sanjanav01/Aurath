@@ -1,15 +1,5 @@
 # Aurath: The AI Health Assistant for Women Through Cycle Syncing
 
-**Table of Contents**
-1. [Project Overview](#project-overview)
-2. [Quick Start Guide](#quick-start-guide)
-3. [Project Plan](#project-plan)
-4. [RAG System Implementation](#rag-system-implementation)
-5. [RAG Setup Guide](#rag-setup-guide)
-6. [System Architecture](#system-architecture)
-7. [References](#references)
-
-
 # Project Overview
 
 This project aims to develop an AI-powered health assistant that provides personalized recommendations to women based on their menstrual cycle phases. The assistant leverages the concept of "cycle syncing" - adjusting lifestyle habits (diet, exercise, sleep) to align with different phases of the menstrual cycle to optimize health and well-being.
@@ -35,32 +25,6 @@ Many women experience symptoms throughout their menstrual cycle (fatigue, cramps
    - Retrieves relevant research context to enhance LLM responses
    - Provides citations and evidence-based answers
 
-## Project Structure
-
-```
-Aurath/
-├── README.md
-├── report/
-│   └── (ACM-style report)
-├── presentation/
-│   └── (Presentation slides)
-├── code/
-│   ├── cycle_tracker.py          # Cycle phase detection logic
-│   ├── recommendation_engine.py  # AI recommendation system
-│   ├── llm_assistant.py          # LLM integration for conversations
-│   ├── rag_system.py             # RAG system for research papers & datasets
-│   ├── mcphases_loader.py        # mcPHASES dataset loader
-│   ├── data_models.py            # Data structures for cycles, symptoms
-│   ├── main.py                   
-│   ├── setup_rag.py              # Script to test RAG system setup
-│   └── requirements.txt          
-├── data/
-│   ├── *.pdf                     # Research papers
-│   ├── mcphases/                 # physionet mcPHASES dataset
-│   └── README.md                 # Data directory documentation
-└── notebooks/
-    └── analysis.ipynb            # Data analysis and experimentation
-```
 
 # Quick Start Guide
 
@@ -73,7 +37,6 @@ Aurath/
 
 2. **Set up environment variables (optional, for LLM features):**
    ```bash
-   cp .env.example .env
    # Edit .env and add your OPENAI_API_KEY
    ```
 

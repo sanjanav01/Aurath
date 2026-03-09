@@ -1,7 +1,3 @@
-"""
-Main application entry point for Aurath.
-"""
-
 import os
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
@@ -15,7 +11,6 @@ load_dotenv()
 
 
 def print_header():
-    """Print application header."""
     print("=" * 60)
     print("Aurath: Cycle Syncing for Women")
     print("=" * 60)
@@ -23,11 +18,9 @@ def print_header():
 
 
 def get_user_cycle_data():
-    """Get cycle data from user input."""
     print("Let's set up your cycle information:")
     print()
     
-    # get last period start date
     while True:
         date_str = input("Enter your last period start date (YYYY-MM-DD): ")
         try:
@@ -36,7 +29,6 @@ def get_user_cycle_data():
         except ValueError:
             print("Invalid date format. Please use YYYY-MM-DD")
     
-    # get cycle length
     cycle_length_str = input("Enter your average cycle length in days (default: 28): ")
     cycle_length = int(cycle_length_str) if cycle_length_str.strip() else 28
     
@@ -48,7 +40,6 @@ def get_user_cycle_data():
 
 
 def display_phase_info(tracker: CycleTracker):
-    """Display current phase information."""
     phase_info = tracker.get_phase_info()
     summary = tracker.get_cycle_summary()
     
@@ -66,7 +57,6 @@ def display_phase_info(tracker: CycleTracker):
 
 
 def display_recommendations(tracker: CycleTracker, engine: RecommendationEngine):
-    """Display recommendations for current phase."""
     phase = tracker.get_current_phase()
     categorized_recs = engine.get_recommendations_by_category(phase)
     
@@ -88,7 +78,6 @@ def display_recommendations(tracker: CycleTracker, engine: RecommendationEngine)
 
 
 def interactive_chat(tracker: CycleTracker, assistant: LLMAssistant):
-    """Interactive chat mode with Aurath."""
     print("\n" + "=" * 60)
     print("CHAT WITH AURATH")
     print("=" * 60)
@@ -124,7 +113,6 @@ def interactive_chat(tracker: CycleTracker, assistant: LLMAssistant):
 
 
 def main_menu(tracker: CycleTracker, engine: RecommendationEngine, assistant: LLMAssistant):
-    """Main menu for user interaction."""
     while True:
         print("\n" + "=" * 60)
         print("MAIN MENU")
@@ -158,24 +146,16 @@ def main_menu(tracker: CycleTracker, engine: RecommendationEngine, assistant: LL
 
 
 def main():
-    """Main application function."""
     print_header()
     
-    # get user cycle data
     cycle_data = get_user_cycle_data()
-    
-    # jnitialize components
     tracker = CycleTracker(cycle_data)
     engine = RecommendationEngine()
-    
-    # initialize LLM assistant with RAG 
     api_key = os.getenv("OPENAI_API_KEY")
     data_dir = os.path.join(os.path.dirname(__file__), "..", "data")
     assistant = LLMAssistant(api_key=api_key, use_rag=True, data_dir=data_dir)
     
-    # load datasets
     if assistant.rag_system:
-        # load mcPHASES dataset
         mcphases_path = os.path.join(data_dir, "mcphases", "1.0.0")
         if not os.path.exists(mcphases_path):
             mcphases_path = os.path.join(data_dir, "mcphases")
@@ -186,7 +166,6 @@ def main():
         else:
             print(f"\nNote: mcPHASES dataset not found at {mcphases_path}")
         
-        # load MENST dataset from Hugging Face
         print("\nLoading MENST dataset from Hugging Face...")
         assistant.rag_system.load_menst_dataset()
     

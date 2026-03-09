@@ -1,8 +1,3 @@
-"""
-Utilities for loading and processing the mcPHASES dataset.
-Reference: https://www.physionet.org/content/mcphases/1.0.0/
-"""
-
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -12,25 +7,11 @@ import json
 
 
 class McPhasesLoader:
-    """Loader for mcPHASES dataset."""
-    
     def __init__(self, dataset_path: str):
-        """
-        Initialize loader with dataset path.
-        
-        Args:
-            dataset_path: Path to mcPHASES dataset directory
-        """
         self.dataset_path = Path(dataset_path)
         self.data_tables: Dict[str, pd.DataFrame] = {}
         
     def load_dataset(self) -> bool:
-        """
-        Load all tables from the mcPHASES dataset.
-        
-        Returns:
-            True if successful, False otherwise
-        """
         if not self.dataset_path.exists():
             print(f"Dataset path {self.dataset_path} does not exist.")
             return False
@@ -60,27 +41,15 @@ class McPhasesLoader:
         return len(self.data_tables) > 0
     
     def get_demographic_info(self) -> Optional[pd.DataFrame]:
-        """Get demographic information."""
         return self.data_tables.get("demographic")
     
     def get_self_reports(self) -> Optional[pd.DataFrame]:
-        """Get self-reported symptoms and hormone data."""
         return self.data_tables.get("self_report_hormone")
     
     def get_glucose_data(self) -> Optional[pd.DataFrame]:
-        """Get continuous glucose monitoring data."""
         return self.data_tables.get("glucose")
     
     def get_fitbit_data(self, data_type: str = None) -> Dict[str, pd.DataFrame]:
-        """
-        Get Fitbit data tables.
-        
-        Args:
-            data_type: Specific type (e.g., 'heart_rate', 'sleep'), or None for all
-            
-        Returns:
-            Dictionary of Fitbit data tables
-        """
         fitbit_tables = {
             k: v for k, v in self.data_tables.items() 
             if k.startswith("fitbit") or k.startswith("Fitbit")
@@ -96,12 +65,6 @@ class McPhasesLoader:
         return fitbit_tables
     
     def analyze_cycle_patterns(self) -> Dict:
-        """
-        Analyze patterns in the dataset related to menstrual cycles.
-        
-        Returns:
-            Dictionary with analysis results
-        """
         if not self.data_tables:
             return {"error": "No data loaded"}
         
@@ -131,12 +94,6 @@ class McPhasesLoader:
         return analysis
     
     def extract_insights_for_rag(self) -> List[str]:
-        """
-        Extract key insights from the dataset to be used in RAG system.
-        
-        Returns:
-            List of text chunks with insights
-        """
         insights = []
         
         if not self.data_tables:
@@ -278,7 +235,6 @@ class McPhasesLoader:
         return insights
     
     def get_statistics(self) -> Dict:
-        """Get basic statistics about the dataset."""
         stats = {
             "tables_loaded": len(self.data_tables),
             "table_names": list(self.data_tables.keys()),

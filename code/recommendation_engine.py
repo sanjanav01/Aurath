@@ -1,19 +1,12 @@
-"""
-Recommendation engine for cycle-synced health advice.
-"""
-
 from data_models import CyclePhase, Recommendation
 from typing import List, Dict
 
 
 class RecommendationEngine:
-    """Generates personalized recommendations based on cycle phase."""
-    
     def __init__(self):
         self.recommendations_db = self._initialize_recommendations()
     
     def _initialize_recommendations(self) -> Dict[CyclePhase, List[Recommendation]]:
-        """Initialize the recommendation database with phase-specific advice."""
         recommendations = {
             CyclePhase.MENSTRUAL: [
                 Recommendation(
@@ -139,7 +132,6 @@ class RecommendationEngine:
         return recommendations
     
     def get_recommendations(self, phase: CyclePhase, category: str = None) -> List[Recommendation]:
-        """Get recommendations for a specific phase, optionally filtered by category."""
         phase_recs = self.recommendations_db.get(phase, [])
         
         if category:
@@ -148,7 +140,6 @@ class RecommendationEngine:
         return phase_recs
     
     def get_recommendations_by_category(self, phase: CyclePhase) -> Dict[str, List[Recommendation]]:
-        """Get recommendations organized by category."""
         all_recs = self.get_recommendations(phase)
         categorized = {}
         
@@ -160,7 +151,6 @@ class RecommendationEngine:
         return categorized
     
     def format_recommendations(self, phase: CyclePhase, category: str = None) -> str:
-        """Format recommendations as a readable string."""
         recs = self.get_recommendations(phase, category)
         
         if not recs:
